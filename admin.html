@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة 4Buy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Poppins:wght@900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#0B1F3A;--navy2:#13294A;--gold:#F2C14E;--bg:#F4F6FA;--card:#fff;--line:#E3E8F0;--text:#0B1F3A;--muted:#5B6B82;--soft:#33465F;--red:#C62F3B;--redbg:#FDECEE;--green:#1F8A4C;--greenbg:#E7F6EC}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.6}
+button,input,select{font:inherit}a{color:#0B5BD3}
+.brand{font-family:"Poppins","Arial Black",sans-serif;font-weight:900;font-size:26px;letter-spacing:-1px;direction:ltr;display:inline-block}.brand b{color:var(--gold)}
+/* تسجيل الدخول */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}
+.box{background:var(--card);border-radius:20px;padding:28px;width:100%;max-width:400px}
+.box h1{font-size:20px;margin:10px 0 4px}.box p{color:var(--muted);margin:0 0 16px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=tel],input[type=number],input[type=search]{width:100%;padding:11px 13px;border:1px solid #C9D3E1;border-radius:12px;background:#fff;color:var(--text)}
+.phone{display:flex;direction:ltr;border:1px solid #C9D3E1;border-radius:12px;overflow:hidden}.phone span{padding:11px 12px;background:#EEF2F7;color:var(--soft);font-weight:700}.phone input{border:0;border-radius:0}
+.btn{border:0;border-radius:11px;padding:9px 16px;font-weight:800;cursor:pointer;background:#EEF2F7;color:var(--text)}
+.btn:hover{filter:brightness(.96)}.btn.primary{background:var(--navy);color:#fff}.btn.danger{background:var(--redbg);color:var(--red)}.btn.big{width:100%;padding:13px;margin-top:16px;font-size:16px}
+.btn:disabled{opacity:.55;cursor:default}
+.err{color:var(--red);margin-top:10px;min-height:1em}
+/* اللوحة */
+#app{display:none;min-height:100vh;grid-template-columns:240px 1fr}
+aside{background:var(--navy);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+aside .brand{margin:0 8px 4px}aside small{color:#9FB0C8;margin:0 8px 18px;display:block}
+nav button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:right;background:none;border:0;color:#C8D3E3;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700;font-size:15px}
+nav button:hover{background:var(--navy2);color:#fff}nav button.on{background:var(--gold);color:var(--navy)}
+.badge{background:var(--red);color:#fff;border-radius:20px;padding:0 8px;font-size:12px;min-width:22px;text-align:center}
+nav button.on .badge{background:var(--navy);color:#fff}
+aside .me{margin-top:auto;color:#9FB0C8;font-size:13px;padding:8px}aside .me button{background:none;border:0;color:#fff;cursor:pointer;padding:0;text-decoration:underline;font-size:13px}
+main{padding:26px 30px;max-width:1150px;width:100%}
+main h2{margin:0 0 4px;font-size:22px}.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:24px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:default}.tile.link{cursor:pointer}.tile.link:hover{border-color:#B8C4D6}
+.tile .v{font-size:26px;font-weight:800}.tile .l{color:var(--muted);font-size:14px}.tile.alert .v{color:var(--red)}
+h3{font-size:16px;margin:6px 0 10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar input{max-width:320px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:700;color:var(--soft)}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:14px;align-items:flex-start}
+.item img,.ph{width:72px;height:72px;border-radius:12px;object-fit:cover;background:#E7ECF3;flex:none}
+.item .body{flex:1;min-width:0}.item .t{font-weight:800;font-size:16px}.item .m{color:var(--muted);font-size:14px}.item .s{color:var(--soft);font-size:14px}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{display:inline-block;border-radius:7px;padding:1px 8px;font-size:12px;font-weight:800;background:#EEF2F7;color:var(--soft);margin-left:4px}
+.pill.red{background:var(--redbg);color:var(--red)}.pill.green{background:var(--greenbg);color:var(--green)}.pill.gold{background:#FDF3D7;color:#8A6400}
+.money{font-weight:800;font-size:18px}.ltr{direction:ltr;unicode-bidi:isolate}
+.av{width:46px;height:46px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+td,th{padding:11px 14px;border-bottom:1px solid var(--line);text-align:right}th{background:#F7F9FC;color:var(--muted);font-weight:700;font-size:13px}
+.words{display:flex;flex-wrap:wrap;gap:6px}.word{background:#fff;border:1px solid var(--line);border-radius:20px;padding:3px 6px 3px 12px;display:flex;align-items:center;gap:6px}
+.word button{border:0;background:#EEF2F7;border-radius:50%;width:22px;height:22px;cursor:pointer;color:var(--muted)}
+.empty{color:var(--muted);padding:40px;text-align:center;background:#fff;border:1px dashed var(--line);border-radius:16px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 20px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;z-index:9}.toast.show{opacity:1}
+.loading{color:var(--muted);padding:30px}
+dialog{border:0;border-radius:18px;padding:22px;max-width:380px;width:92%}dialog::backdrop{background:rgba(11,31,58,.45)}
+dialog .row{display:flex;gap:8px;justify-content:flex-start;margin-top:16px}
+@media (max-width:800px){#app{grid-template-columns:1fr}aside{position:static;height:auto}nav{display:flex;flex-wrap:wrap;gap:4px}nav button{width:auto}main{padding:18px}}
+</style></head><body>
+
+<!-- تسجيل الدخول -->
+<section id="login">
+  <div class="box">
+    <div class="brand"><b>4</b>Buy</div>
+    <h1>لوحة الإدارة</h1>
+    <p>ادخل برقمك (نفس رقم حسابك بالتطبيق)</p>
+    <div id="keyStep" style="display:none">
+      <label>مفتاح Supabase العام (Publishable / anon)</label>
+      <input type="text" id="keyIn" placeholder="sb_publishable_… أو eyJ…" dir="ltr">
+      <p class="sub" style="margin-top:6px">من Supabase ← Project Settings ← API Keys. هاد المفتاح مو سري، وبينحفظ بهالمتصفح بس.</p>
+      <button class="btn primary big" id="keyBtn">حفظ</button>
+    </div>
+    <div id="phoneStep" style="display:none">
+      <label>رقم الجوال</label>
+      <div class="phone"><span>+963</span><input type="tel" id="phoneIn" placeholder="9XXXXXXXX" maxlength="10" inputmode="numeric"></div>
+      <button class="btn primary big" id="sendBtn">أرسل الرمز</button>
+    </div>
+    <div id="codeStep" style="display:none">
+      <label>رمز التحقق</label>
+      <input type="text" id="codeIn" inputmode="numeric" maxlength="6" dir="ltr" placeholder="••••••">
+      <button class="btn primary big" id="verifyBtn">دخول</button>
+      <button class="btn" style="margin-top:8px;background:none" id="backBtn">غيّر الرقم</button>
+    </div>
+    <div class="err" id="loginErr"></div>
+  </div>
+</section>
+
+<!-- اللوحة -->
+<div id="app">
+  <aside>
+    <div class="brand"><b>4</b>Buy</div>
+    <small>إدارة التطبيق</small>
+    <nav id="nav"></nav>
+    <div class="me"><span id="meName"></span><br><button id="outBtn">تسجيل الخروج</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row"><button class="btn primary" id="dlgOk">تأكيد</button><button class="btn" id="dlgNo">إلغاء</button></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ------------------------------------------------------------------ الإعداد
+const SUPABASE_URL = 'https://tccvfkyxkfetwrebrchy.supabase.co';
+const EMBEDDED_KEY = '__ANON_KEY__';   // بيتعبّى تلقائياً؛ إذا فاضي الصفحة بتطلبه مرة وحدة
+let sb = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = new Intl.NumberFormat('en', {maximumFractionDigits: 2});
+const usd = (v) => '$ ' + num.format(Number(v || 0));
+const syp = (v) => num.format(Number(v || 0)) + ' ل.س';
+const money = (v, c) => (c === 'SYP' ? syp(v) : usd(v));
+const phone = (p) => p ? '<bdi dir="ltr">+' + esc(p) + '</bdi>' : '';
+const safeUrl = (u) => /^https:\/\//i.test(String(u || '')) ? String(u) : null;
+function ago(v) {
+  if (!v) return '';
+  const d = (Date.now() - new Date(v).getTime()) / 1000;
+  if (d < 60) return 'الآن';
+  if (d < 3600) return 'قبل ' + Math.floor(d / 60) + ' دقيقة';
+  if (d < 86400) return 'قبل ' + Math.floor(d / 3600) + ' ساعة';
+  if (d < 86400 * 7) return 'قبل ' + Math.floor(d / 86400) + ' يوم';
+  return new Date(v).toLocaleDateString('en-GB');
+}
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2600); }
+function ask(title, body, yes = 'تأكيد', danger = false) {
+  return new Promise((res) => {
+    const d = $('dlg'); $('dlgT').textContent = title;
+    if (typeof body === 'string') $('dlgB').textContent = body; else { $('dlgB').replaceChildren(body); }
+    $('dlgOk').textContent = yes; $('dlgOk').className = 'btn ' + (danger ? 'danger' : 'primary');
+    $('dlgOk').onclick = () => { d.close(); res(true); };
+    $('dlgNo').onclick = () => { d.close(); res(false); };
+    d.showModal();
+  });
+}
+
+const KINDS = {feature_week:'مميز لمدة أسبوع', bump:'رفع لأول القائمة', extra_ad:'نشر إعلان إضافي', plan_shop:'اشتراك محل · شهر', plan_showroom:'اشتراك مكتب أو معرض · شهر'};
+const REASONS = {adult:'محتوى إباحي', abuse:'إساءة', scam:'احتيال', spam:'إزعاج', illegal:'ممنوع قانونياً', wrong_category:'قسم غلط', sold:'مباع', fake:'وهمي', other:'غير ذلك'};
+const STATUS = {active:'نشط', under_review:'قيد المراجعة', pending_payment:'بانتظار الدفع', sold:'مباع', expired:'منتهي', removed:'محذوف', pending:'بانتظار المراجعة', approved:'مقبول', rejected:'مرفوض'};
+const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة'};
+const reasons = (a) => (a || []).map((r) => esc(REASONS[r] || r)).join('، ');
+function statusPill(s) { const c = (s === 'active' || s === 'approved') ? 'green' : (['removed','rejected','under_review'].includes(s) ? 'red' : ''); return `<span class="pill ${c}">${esc(STATUS[s] || s)}</span>`; }
+
+async function rpc(fn, params) {
+  const { data, error } = await sb.rpc(fn, params || {});
+  if (error) {
+    if (error.code === 'PGRST202' || error.code === '42883') throw new Error('لوحة الإدارة مو مفعّلة على السيرفر بعد (شغّل setup.sh)');
+    throw new Error(error.message || 'صار خطأ');
+  }
+  return data;
+}
+async function act(fn, params, done) {
+  try { await rpc(fn, params); toast(done); await refreshCounts(); await render(); }
+  catch (e) { toast(e.message); }
+}
+
+// ------------------------------------------------------------------ الدخول
+function anonKey() { return EMBEDDED_KEY.startsWith('__') ? localStorage.getItem('4buy_anon') : EMBEDDED_KEY; }
+function showStep(s) { for (const k of ['keyStep','phoneStep','codeStep']) $(k).style.display = k === s ? 'block' : 'none'; $('loginErr').textContent = ''; }
+let loginPhone = '';
+
+$('keyBtn').onclick = () => { const k = $('keyIn').value.trim(); if (k.length < 20) return $('loginErr').textContent = 'المفتاح مو صحيح'; localStorage.setItem('4buy_anon', k); boot(); };
+$('sendBtn').onclick = async () => {
+  let n = $('phoneIn').value.replace(/\D/g, '').replace(/^0/, '');
+  if (!/^9\d{8}$/.test(n)) return $('loginErr').textContent = 'اكتب الرقم متل 9XXXXXXXX';
+  loginPhone = '+963' + n; $('sendBtn').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ phone: loginPhone });
+  $('sendBtn').disabled = false;
+  if (error) return $('loginErr').textContent = error.message;
+  showStep('codeStep'); $('codeIn').focus();
+};
+$('verifyBtn').onclick = async () => {
+  const code = $('codeIn').value.trim();
+  $('verifyBtn').disabled = true;
+  const { error } = await sb.auth.verifyOtp({ phone: loginPhone, token: code, type: 'sms' });
+  $('verifyBtn').disabled = false;
+  if (error) return $('loginErr').textContent = 'الرمز غير صحيح أو انتهت صلاحيته';
+  enter();
+};
+$('backBtn').onclick = () => showStep('phoneStep');
+$('phoneIn').onkeydown = (e) => e.key === 'Enter' && $('sendBtn').click();
+$('codeIn').onkeydown = (e) => e.key === 'Enter' && $('verifyBtn').click();
+$('outBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function boot() {
+  const key = anonKey();
+  if (!key) { $('login').style.display = 'grid'; return showStep('keyStep'); }
+  sb = supabase.createClient(SUPABASE_URL, key);
+  const { data } = await sb.auth.getSession();
+  if (data.session) return enter();
+  $('login').style.display = 'grid'; showStep('phoneStep');
+}
+
+async function enter() {
+  let ok = false;
+  try { ok = await rpc('is_admin'); } catch (e) { $('loginErr').textContent = e.message; }
+  if (!ok) {
+    $('login').style.display = 'grid'; showStep('phoneStep');
+    if (!$('loginErr').textContent) $('loginErr').textContent = 'هالحساب مو أدمن';
+    await sb.auth.signOut(); return;
+  }
+  const { data: u } = await sb.auth.getUser();
+  const { data: pr } = await sb.from('profiles').select('name').eq('id', u.user.id).maybeSingle();
+  $('meName').textContent = (pr && pr.name) || 'أدمن';
+  $('login').style.display = 'none'; $('app').style.display = 'grid';
+  await refreshCounts(); go('stats');
+}
+
+// ------------------------------------------------------------------ التنقل
+const TABS = [
+  ['stats', 'الملخص'], ['payments', 'الدفعات', 'payments_pending'], ['adReports', 'بلاغات الإعلانات', 'reports_open'],
+  ['userReports', 'بلاغات المستخدمين', 'user_reports_open'], ['ads', 'الإعلانات', 'ads_under_review'],
+  ['users', 'المستخدمين'], ['settings', 'الأسعار والكلمات'], ['log', 'سجل الإدارة'],
+];
+let tab = 'stats', stats = {};
+const state = { payStatus: 'pending', adStatus: 'under_review', adQ: '', userFilter: 'all', userQ: '' };
+async function refreshCounts() {
+  try { stats = await rpc('admin_stats'); } catch (_) {}
+  $('nav').innerHTML = TABS.map(([k, l, c]) => `<button data-k="${k}" class="${k === tab ? 'on' : ''}"><span>${l}</span>${c && stats[c] ? `<span class="badge">${stats[c]}</span>` : ''}</button>`).join('');
+  $('nav').querySelectorAll('button').forEach((b) => b.onclick = () => go(b.dataset.k));
+}
+function go(k) { tab = k; $('nav').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); render(); }
+async function render() {
+  const m = $('main');
+  if (!m.firstChild) m.innerHTML = '<div class="loading">جاري التحميل…</div>';
+  try { await VIEWS[tab](m); } catch (e) { m.innerHTML = `<div class="empty">${esc(e.message)} <br><br><button class="btn" onclick="render()">جرّب مرة ثانية</button></div>`; }
+}
+const chips = (opts, val, key) => `<div class="bar">${Object.entries(opts).map(([k, l]) => `<button class="chip ${k === val ? 'on' : ''}" data-set="${key}" data-v="${k}">${l}</button>`).join('')}</div>`;
+function wire(m) {
+  m.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { state[b.dataset.set] = b.dataset.v; render(); });
+}
+
+// ------------------------------------------------------------------ الصفحات
+const VIEWS = {
+  async stats(m) {
+    const s = stats = await rpc('admin_stats');
+    const t = (l, v, k, alert) => `<div class="tile ${k ? 'link' : ''} ${alert ? 'alert' : ''}" ${k ? `data-go="${k}"` : ''}><div class="v">${v}</div><div class="l">${l}</div></div>`;
+    m.innerHTML = `<h2>الملخص</h2><p class="sub">آخر تحديث ${new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})}</p>
+      <h3>بدها منك شغل</h3><div class="grid">
+        ${t('دفعات تنتظرك', s.payments_pending, 'payments', s.payments_pending > 0)}
+        ${t('إعلانات عليها بلاغات', s.reports_open, 'adReports', s.reports_open > 0)}
+        ${t('مستخدمين عليهم بلاغات', s.user_reports_open, 'userReports', s.user_reports_open > 0)}
+        ${t('إعلانات قيد المراجعة', s.ads_under_review, 'ads', s.ads_under_review > 0)}</div>
+      <h3>الأرقام</h3><div class="grid">
+        ${t('المستخدمين', num.format(s.users_total), 'users')}${t('جدد اليوم', s.users_today)}${t('جدد هالأسبوع', s.users_week)}
+        ${t('المتاجر', s.stores_total)}${t('إعلانات نشطة', num.format(s.ads_active))}${t('إعلانات اليوم', s.ads_today)}
+        ${t('بانتظار الدفع', s.ads_pending_payment)}${t('رسائل اليوم', s.messages_today)}${t('حسابات موقوفة', s.banned_users)}
+        ${t('دخل هالشهر', usd(s.revenue_month_usd))}${t('دخل هالشهر بالليرة', syp(s.revenue_month_syp))}</div>`;
+    m.querySelectorAll('[data-go]').forEach((e) => e.onclick = () => go(e.dataset.go));
+  },
+
+  async payments(m) {
+    const list = await rpc('admin_payments', { p_status: state.payStatus });
+    m.innerHTML = `<h2>الدفعات</h2><p class="sub">قارن رقم العملية مع حركات شام كاش عندك، وبعدين اقبل أو ارفض</p>
+      ${chips({pending:'بانتظار المراجعة', approved:'مقبولة', rejected:'مرفوضة', all:'الكل'}, state.payStatus, 'payStatus')}
+      ${list.length ? `<div class="list">${list.map((x) => `<div class="item"><div class="body">
+        <div class="t">${esc(KINDS[x.kind] || x.kind)} ${statusPill(x.status)}</div>
+        <div class="money">${usd(x.amount_usd)}${x.amount_syp != null ? ' · ' + syp(x.amount_syp) : ''}</div>
+        <div class="s">رقم العملية: <b class="ltr">${esc(x.tx_ref)}</b> <button class="btn" style="padding:2px 8px;font-size:12px" data-copy="${esc(x.tx_ref)}">نسخ</button></div>
+        <div class="s">${esc(x.user_name || 'بدون اسم')} ${phone(x.phone)}${x.ad_title ? ' · الإعلان: ' + esc(x.ad_title) : ''}</div>
+        <div class="m">${ago(x.created_at)}</div>
+        <div class="acts">${safeUrl(x.receipt_url) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(safeUrl(x.receipt_url))}">الإيصال</a>` : ''}
+          ${x.status === 'pending' ? `<button class="btn primary" data-ok="${x.id}" data-ref="${esc(x.tx_ref)}">قبول</button><button class="btn danger" data-no="${x.id}">رفض</button>` : ''}</div>
+        </div></div>`).join('')}</div>` : '<div class="empty">ما في دفعات هون</div>'}`;
+    wire(m);
+    m.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('نسخت رقم العملية'); });
+    m.querySelectorAll('[data-ok]').forEach((b) => b.onclick = async () => {
+      if (await ask('قبول الدفعة؟', 'تأكدت إن المبلغ وصلك على شام كاش برقم العملية ' + b.dataset.ref + '؟', 'قبول'))
+        act('admin_review_payment', { p_payment_id: b.dataset.ok, p_approve: true }, 'انقبلت الدفعة');
+    });
+    m.querySelectorAll('[data-no]').forEach((b) => b.onclick = async () => {
+      if (await ask('رفض الدفعة؟', 'رح يوصل للمستخدم إشعار إنه ما قدرنا نأكد الدفع.', 'رفض', true))
+        act('admin_review_payment', { p_payment_id: b.dataset.no, p_approve: false }, 'انرفضت الدفعة');
+    });
+  },
+
+  async adReports(m) {
+    const list = await rpc('admin_ad_reports');
+    m.innerHTML = `<h2>بلاغات الإعلانات</h2><p class="sub">الإعلان اللي عليه 3 بلاغات، أو بلاغ «محتوى إباحي»، بيختفي تلقائياً لحد ما تقرر</p>
+      ${list.length ? `<div class="list">${list.map((x) => `<div class="item">
+        ${safeUrl(x.thumb) ? `<img src="${esc(safeUrl(x.thumb))}" alt="">` : '<div class="ph"></div>'}
+        <div class="body"><div class="t">${esc(x.title)}</div>
+        <div class="m">${esc(x.user_name || '')}${x.user_banned ? ' · <span class="pill red">موقوف</span>' : ''}</div>
+        <div>${statusPill(x.status)}<span class="pill red">${x.count} بلاغ</span></div>
+        <div class="s">السبب: ${reasons(x.reasons)} · ${ago(x.last_at)}</div>
+        <div class="acts"><button class="btn danger" data-rm="${x.ad_id}">احذف الإعلان</button>
+          <button class="btn" data-ds="${x.ad_id}">البلاغ مو صحيح</button>
+          ${x.user_banned ? '' : `<button class="btn danger" data-ban="${x.user_id}">أوقف صاحبه</button>`}</div></div></div>`).join('')}</div>`
+        : '<div class="empty">ما في بلاغات مفتوحة 👌</div>'}`;
+    wireAdActs(m); wireBan(m);
+  },
+
+  async userReports(m) {
+    const list = await rpc('admin_user_reports');
+    m.innerHTML = `<h2>بلاغات المستخدمين</h2><p class="sub">الحساب اللي عليه 3 بلاغات من 3 أشخاص بينوقف تلقائياً لحد ما تراجعه</p>
+      ${list.length ? `<div class="list">${list.map((x) => `<div class="item"><div class="av">${esc((x.name || '؟').trim().charAt(0) || '؟')}</div>
+        <div class="body"><div class="t">${esc(x.name || 'بدون اسم')} <span class="pill red">${x.count} بلاغ</span>${x.banned ? '<span class="pill red">موقوف</span>' : ''}</div>
+        <div class="m">${phone(x.phone)}</div><div class="s">السبب: ${reasons(x.reasons)} · ${ago(x.last_at)}</div>
+        <div class="acts">${x.banned ? `<button class="btn primary" data-unban="${x.user_id}">رجّع الحساب</button>` : `<button class="btn danger" data-ban="${x.user_id}">أوقف الحساب</button>`}
+          <button class="btn" data-dur="${x.user_id}">البلاغات مو صحيحة</button></div></div></div>`).join('')}</div>`
+        : '<div class="empty">ما في بلاغات على مستخدمين</div>'}`;
+    wireBan(m);
+    m.querySelectorAll('[data-dur]').forEach((b) => b.onclick = () => act('admin_dismiss_user_reports', { p_user: b.dataset.dur }, 'انشالت البلاغات'));
+  },
+
+  async ads(m) {
+    const list = await rpc('admin_ads', { p_status: state.adStatus, p_q: state.adQ });
+    m.innerHTML = `<h2>الإعلانات</h2><p class="sub">راجع الإعلانات المخفية، أو ابحث عن أي إعلان</p>
+      <div class="bar"><input type="search" id="adQ" placeholder="ابحث بعنوان الإعلان" value="${esc(state.adQ)}"></div>
+      ${chips({under_review:'قيد المراجعة', pending_payment:'بانتظار الدفع', active:'نشط', removed:'محذوف', all:'الكل'}, state.adStatus, 'adStatus')}
+      ${list.length ? `<div class="list">${list.map((x) => `<div class="item">
+        ${safeUrl(x.thumb) ? `<img src="${esc(safeUrl(x.thumb))}" alt="">` : '<div class="ph"></div>'}
+        <div class="body"><div class="t">${esc(x.title)}</div><div class="money" style="font-size:15px">${money(x.price, x.currency)}</div>
+        <div class="m">${esc(x.user_name || '')} · ${ago(x.created_at)} · ${x.views} مشاهدة</div>
+        <div>${statusPill(x.status)}${x.featured_until && new Date(x.featured_until) > new Date() ? '<span class="pill gold">مميز</span>' : ''}${x.reports ? `<span class="pill red">${x.reports} بلاغ</span>` : ''}${x.user_banned ? '<span class="pill red">صاحبه موقوف</span>' : ''}</div>
+        <div class="acts">${x.status === 'under_review' ? `<button class="btn primary" data-ds="${x.ad_id}">وافق وانشره</button>` : ''}
+          ${x.status !== 'removed' ? `<button class="btn danger" data-rm="${x.ad_id}">احذف</button>` : ''}</div></div></div>`).join('')}</div>`
+        : '<div class="empty">ما في إعلانات هون</div>'}`;
+    wire(m); wireAdActs(m);
+    $('adQ').onkeydown = (e) => { if (e.key === 'Enter') { state.adQ = e.target.value.trim(); render(); } };
+  },
+
+  async users(m) {
+    const list = await rpc('admin_users', { p_q: state.userQ, p_filter: state.userFilter });
+    m.innerHTML = `<h2>المستخدمين</h2><p class="sub">ابحث بالاسم أو برقم الجوال</p>
+      <div class="bar"><input type="search" id="userQ" placeholder="الاسم أو الرقم" value="${esc(state.userQ)}"></div>
+      ${chips({all:'الكل', stores:'المتاجر', banned:'الموقوفين', admins:'الإدارة'}, state.userFilter, 'userFilter')}
+      ${list.length ? `<table><thead><tr><th>الاسم</th><th>الرقم</th><th>النوع</th><th>إعلانات</th><th>سجّل</th><th>آخر دخول</th><th></th></tr></thead><tbody>
+        ${list.map((x) => { const name = (x.store_name || x.name || '').trim() || 'بدون اسم'; const store = x.store_plan != null;
+          return `<tr><td><b>${esc(name)}</b> ${x.is_admin ? '<span class="pill">أدمن</span>' : ''}${x.banned ? '<span class="pill red">موقوف</span>' : ''}${x.store_verified ? '<span class="pill green">موثّق</span>' : ''}</td>
+          <td>${phone(x.phone)}</td><td>${store ? (x.store_plan === 'showroom' ? 'معرض' : 'محل') + (x.store_expires ? `<div class="m">لـ ${new Date(x.store_expires).toLocaleDateString('en-GB')}</div>` : '') : 'فرد'}</td>
+          <td>${x.ads_count}</td><td class="m">${ago(x.created_at)}</td><td class="m">${ago(x.last_sign_in_at)}</td>
+          <td><div class="acts" style="margin:0">${x.is_admin ? '' : (x.banned ? `<button class="btn primary" data-unban="${x.user_id}">رجّع</button>` : `<button class="btn danger" data-ban="${x.user_id}">أوقف</button>`)}
+            ${store ? `<button class="btn" data-ver="${x.user_id}" data-v="${x.store_verified ? 0 : 1}">${x.store_verified ? 'شيل التوثيق' : 'وثّق'}</button><button class="btn" data-ext="${x.user_id}">مدّد</button>` : ''}</div></td></tr>`; }).join('')}
+        </tbody></table>` : '<div class="empty">ما لقينا حدا</div>'}`;
+    wire(m); wireBan(m);
+    $('userQ').onkeydown = (e) => { if (e.key === 'Enter') { state.userQ = e.target.value.trim(); render(); } };
+    m.querySelectorAll('[data-ver]').forEach((b) => b.onclick = () => act('admin_verify_store', { p_user: b.dataset.ver, p_verified: b.dataset.v === '1' }, b.dataset.v === '1' ? 'صار موثّق' : 'انشال التوثيق'));
+    m.querySelectorAll('[data-ext]').forEach((b) => b.onclick = async () => {
+      const f = document.createElement('div');
+      f.innerHTML = `<label>الباقة</label><select id="exPlan" style="width:100%;padding:10px;border-radius:10px"><option value="shop">محل</option><option value="showroom">معرض</option></select>
+        <label>المدة</label><select id="exDays" style="width:100%;padding:10px;border-radius:10px"><option value="7">أسبوع</option><option value="30" selected>شهر</option><option value="90">3 شهور</option></select>`;
+      if (await ask('تمديد اشتراك المتجر', f, 'مدّد'))
+        act('admin_extend_store', { p_user: b.dataset.ext, p_plan: f.querySelector('#exPlan').value, p_days: Number(f.querySelector('#exDays').value) }, 'تمدد الاشتراك');
+    });
+  },
+
+  async settings(m) {
+    const [{ data: prices, error: e1 }, { data: words, error: e2 }] = await Promise.all([
+      sb.from('prices').select('kind,usd,syp').order('syp'), sb.from('banned_words').select('word').order('word')]);
+    if (e1 || e2) throw new Error((e1 || e2).message);
+    m.innerHTML = `<h2>الأسعار والكلمات الممنوعة</h2><p class="sub">أي تعديل بيبين بالتطبيق فوراً، بدون تحديث</p>
+      <h3>الأسعار</h3><table><thead><tr><th>الخدمة</th><th>بالدولار</th><th>بالليرة الجديدة</th><th></th></tr></thead><tbody>
+      ${prices.map((x) => `<tr><td>${esc(KINDS[x.kind] || x.kind)}</td><td><input type="number" step="0.01" min="0" value="${x.usd}" data-usd="${x.kind}" style="max-width:120px"></td>
+        <td><input type="number" step="1" min="0" value="${x.syp}" data-syp="${x.kind}" style="max-width:140px"></td><td><button class="btn primary" data-price="${x.kind}">حفظ</button></td></tr>`).join('')}
+      </tbody></table>
+      <h3 style="margin-top:26px">الكلمات الممنوعة (${words.length})</h3><p class="sub">بتنخفى بالمحادثات، والإعلان اللي فيه وحدة منها ما بينتشر</p>
+      <div class="bar"><input type="text" id="wordIn" placeholder="زيد كلمة"><button class="btn primary" id="wordAdd">زيد</button></div>
+      <div class="words">${words.map((w) => `<span class="word">${esc(w.word)}<button data-wrm="${esc(w.word)}" title="شيل">×</button></span>`).join('')}</div>`;
+    m.querySelectorAll('[data-price]').forEach((b) => b.onclick = () => {
+      const k = b.dataset.price, u = Number(m.querySelector(`[data-usd="${k}"]`).value), s = parseInt(m.querySelector(`[data-syp="${k}"]`).value, 10);
+      if (!(u >= 0) || !(s >= 0)) return toast('اكتب أرقام صحيحة');
+      act('admin_set_price', { p_kind: k, p_usd: u, p_syp: s }, 'انحفظ السعر');
+    });
+    const add = () => { const w = $('wordIn').value.trim(); if (w) act('admin_banned_word', { p_word: w, p_add: true }, 'انزادت'); };
+    $('wordAdd').onclick = add; $('wordIn').onkeydown = (e) => e.key === 'Enter' && add();
+    m.querySelectorAll('[data-wrm]').forEach((b) => b.onclick = async () => {
+      if (await ask('شيل الكلمة؟', '«' + b.dataset.wrm + '» رح ترجع مسموحة.', 'شيل')) act('admin_banned_word', { p_word: b.dataset.wrm, p_add: false }, 'انشالت');
+    });
+  },
+
+  async log(m) {
+    const list = await rpc('admin_recent_log');
+    m.innerHTML = `<h2>سجل الإدارة</h2><p class="sub">آخر 50 إجراء</p>
+      ${list.length ? `<table><thead><tr><th>الإجراء</th><th>التفاصيل</th><th>مين</th><th>متى</th></tr></thead><tbody>
+      ${list.map((l) => `<tr><td>${esc(LOG[l.action] || l.action)}</td><td class="m ltr">${esc(l.note || l.target || '')}</td><td>${esc(l.admin || '')}</td><td class="m">${ago(l.created_at)}</td></tr>`).join('')}
+      </tbody></table>` : '<div class="empty">لسا ما في شي</div>'}`;
+  },
+};
+
+function wireAdActs(m) {
+  m.querySelectorAll('[data-rm]').forEach((b) => b.onclick = async () => {
+    if (await ask('حذف الإعلان؟', 'رح ينحذف ويوصل لصاحبه إشعار إنه مخالف.', 'احذف', true)) act('admin_moderate_ad', { p_ad_id: b.dataset.rm, p_action: 'remove' }, 'انحذف الإعلان');
+  });
+  m.querySelectorAll('[data-ds]').forEach((b) => b.onclick = () => act('admin_moderate_ad', { p_ad_id: b.dataset.ds, p_action: 'restore' }, 'صار الإعلان نشط'));
+}
+function wireBan(m) {
+  m.querySelectorAll('[data-ban]').forEach((b) => b.onclick = async () => {
+    if (await ask('إيقاف الحساب؟', 'ما رح يقدر ينشر ولا يراسل، وإعلاناته بتختفي.', 'أوقف', true)) act('admin_set_banned', { p_user: b.dataset.ban, p_banned: true }, 'انوقف الحساب');
+  });
+  m.querySelectorAll('[data-unban]').forEach((b) => b.onclick = () => act('admin_set_banned', { p_user: b.dataset.unban, p_banned: false }, 'رجع الحساب'));
+}
+
+boot();
+</script>
+</body></html>
