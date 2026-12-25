@@ -138,7 +138,7 @@ function ask(title, body, yes = 'تأكيد', danger = false) {
 const KINDS = {feature_week:'مميز لمدة أسبوع', bump:'رفع لأول القائمة', extra_ad:'نشر إعلان إضافي', plan_shop:'اشتراك محل · شهر', plan_showroom:'اشتراك مكتب أو معرض · شهر'};
 const REASONS = {adult:'محتوى إباحي', abuse:'إساءة', scam:'احتيال', spam:'إزعاج', illegal:'ممنوع قانونياً', wrong_category:'قسم غلط', sold:'مباع', fake:'وهمي', other:'غير ذلك'};
 const STATUS = {active:'نشط', under_review:'قيد المراجعة', pending_payment:'بانتظار الدفع', sold:'مباع', expired:'منتهي', removed:'محذوف', pending:'بانتظار المراجعة', approved:'مقبول', rejected:'مرفوض'};
-const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', ad_feature:'تمييز إعلان', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة', topup_ok:'تأكيد شحن', topup_reject:'إلغاء شحن', coupon_create:'كوبون جديد', wallet_adjust:'تعديل رصيد', banner_save:'حفظ إعلان بالرئيسية', banner_delete:'حذف إعلان من الرئيسية', setting_set:'تعديل روابط التواصل'};
+const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', ad_feature:'تمييز إعلان', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة', topup_ok:'تأكيد شحن', topup_reject:'إلغاء شحن', coupon_create:'كوبون جديد', wallet_adjust:'تعديل رصيد', banner_save:'حفظ إعلان بالرئيسية', banner_delete:'حذف إعلان من الرئيسية', setting_set:'تعديل روابط التواصل', store_verify_reject:'رفض طلب توثيق'};
 const reasons = (a) => (a || []).map((r) => esc(REASONS[r] || r)).join('، ');
 function statusPill(s) { const c = (s === 'active' || s === 'approved') ? 'green' : (['removed','rejected','under_review'].includes(s) ? 'red' : ''); return `<span class="pill ${c}">${esc(STATUS[s] || s)}</span>`; }
 
@@ -211,13 +211,14 @@ async function enter() {
 const TABS = [
   ['stats', 'الملخص'], ['topups', 'شحن المحافظ', 'topups_unverified'], ['payments', 'الدفعات', 'payments_pending'], ['adReports', 'بلاغات الإعلانات', 'reports_open'],
   ['userReports', 'بلاغات المستخدمين', 'user_reports_open'], ['ads', 'الإعلانات', 'ads_under_review'],
-  ['users', 'المستخدمين'], ['banners', 'المساحة الإعلانية'], ['settings', 'الأسعار والكلمات'], ['log', 'سجل الإدارة'],
+  ['users', 'المستخدمين', 'stores_pending'], ['banners', 'المساحة الإعلانية'], ['settings', 'الأسعار والكلمات'], ['log', 'سجل الإدارة'],
 ];
 let tab = 'stats', stats = {};
 const state = { topStatus: 'unverified', payStatus: 'pending', adStatus: 'under_review', adQ: '', userFilter: 'all', userQ: '' };
 async function refreshCounts() {
   try { stats = await rpc('admin_stats'); } catch (_) {}
   try { Object.assign(stats, await rpc('admin_wallet_stats')); } catch (_) {}
+  try { Object.assign(stats, await rpc('admin_more_stats')); } catch (_) {}
   $('nav').innerHTML = TABS.map(([k, l, c]) => `<button data-k="${k}" class="${k === tab ? 'on' : ''}"><span>${l}</span>${c && stats[c] ? `<span class="badge">${stats[c]}</span>` : ''}</button>`).join('');
   $('nav').querySelectorAll('button').forEach((b) => b.onclick = () => go(b.dataset.k));
 }
@@ -237,9 +238,11 @@ const VIEWS = {
   async stats(m) {
     const s = stats = await rpc('admin_stats');
     try { Object.assign(s, await rpc('admin_wallet_stats')); } catch (_) {}
+    try { Object.assign(s, await rpc('admin_more_stats')); } catch (_) {}
     const t = (l, v, k, alert) => `<div class="tile ${k ? 'link' : ''} ${alert ? 'alert' : ''}" ${k ? `data-go="${k}"` : ''}><div class="v">${v}</div><div class="l">${l}</div></div>`;
     m.innerHTML = `<h2>الملخص</h2><p class="sub">آخر تحديث ${new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})}</p>
       <h3>بدها منك شغل</h3><div class="grid">
+        ${t('متاجر بتنتظر توثيق', s.stores_pending ?? 0, 'users', s.stores_pending > 0)}
         ${t('شحنات بتنتظر تأكيد', s.topups_unverified ?? 0, 'topups', s.topups_unverified > 0)}
         ${t('دفعات تنتظرك', s.payments_pending, 'payments', s.payments_pending > 0)}
         ${t('إعلانات عليها بلاغات', s.reports_open, 'adReports', s.reports_open > 0)}
@@ -353,19 +356,25 @@ const VIEWS = {
     const list = await rpc('admin_users', { p_q: state.userQ, p_filter: state.userFilter });
     m.innerHTML = `<h2>المستخدمين</h2><p class="sub">ابحث بالاسم أو برقم الجوال</p>
       <div class="bar"><input type="search" id="userQ" placeholder="الاسم أو الرقم" value="${esc(state.userQ)}"></div>
-      ${chips({all:'الكل', stores:'المتاجر', banned:'الموقوفين', admins:'الإدارة'}, state.userFilter, 'userFilter')}
+      ${chips({all:'الكل', pending_verify:'بينتظر توثيق', stores:'المتاجر', banned:'الموقوفين', admins:'الإدارة'}, state.userFilter, 'userFilter')}
       ${list.length ? `<table><thead><tr><th>الاسم</th><th>الرقم</th><th>النوع</th><th>إعلانات</th><th>سجّل</th><th>آخر دخول</th><th></th></tr></thead><tbody>
         ${list.map((x) => { const name = (x.store_name || x.name || '').trim() || 'بدون اسم'; const store = x.store_plan != null;
-          return `<tr><td><b>${esc(name)}</b> ${x.is_admin ? '<span class="pill">أدمن</span>' : ''}${x.banned ? '<span class="pill red">موقوف</span>' : ''}${x.store_verified ? '<span class="pill green">موثّق</span>' : ''}</td>
+          return `<tr><td><b>${esc(name)}</b> ${x.is_admin ? '<span class="pill">أدمن</span>' : ''}${x.banned ? '<span class="pill red">موقوف</span>' : ''}${x.store_verified ? '<span class="pill green">موثّق</span>' : ''}${!x.store_verified && x.store_requested ? '<span class="pill gold">طالب توثيق</span>' : ''}${x.store_trial_pending ? '<span class="pill">شهر مجاني محجوز</span>' : ''}${x.store_address ? `<div class="m">${esc(x.store_address)}</div>` : ''}</td>
           <td>${phone(x.phone)}</td><td>${store ? (x.store_plan === 'showroom' ? 'معرض' : 'محل') + (x.store_expires ? `<div class="m">لـ ${new Date(x.store_expires).toLocaleDateString('en-GB')}</div>` : '') : 'فرد'}</td>
           <td>${x.ads_count}</td><td class="m">${ago(x.created_at)}</td><td class="m">${ago(x.last_sign_in_at)}</td>
           <td><div class="acts" style="margin:0">${x.is_admin ? '' : (x.banned ? `<button class="btn primary" data-unban="${x.user_id}">رجّع</button>` : `<button class="btn danger" data-ban="${x.user_id}">أوقف</button>`)}
+            ${store && !x.store_verified && x.store_requested ? `<button class="btn danger" data-rej="${x.user_id}">ارفض الطلب</button>` : ''}
             <button class="btn" data-adj="${x.user_id}">رصيد ±</button>
             ${store ? `<button class="btn" data-ver="${x.user_id}" data-v="${x.store_verified ? 0 : 1}">${x.store_verified ? 'شيل التوثيق' : 'وثّق'}</button><button class="btn" data-ext="${x.user_id}">مدّد</button>` : ''}</div></td></tr>`; }).join('')}
         </tbody></table>` : '<div class="empty">ما لقينا حدا</div>'}`;
     wire(m); wireBan(m);
     $('userQ').onkeydown = (e) => { if (e.key === 'Enter') { state.userQ = e.target.value.trim(); render(); } };
     m.querySelectorAll('[data-ver]').forEach((b) => b.onclick = () => act('admin_verify_store', { p_user: b.dataset.ver, p_verified: b.dataset.v === '1' }, b.dataset.v === '1' ? 'صار موثّق' : 'انشال التوثيق'));
+    m.querySelectorAll('[data-rej]').forEach((b) => b.onclick = async () => {
+      const f = document.createElement('div');
+      f.innerHTML = `<label>السبب (بيوصله)</label><input type="text" id="rejR" placeholder="العنوان مو واضح، الشعار ناقص…">`;
+      if (await ask('رفض طلب التوثيق', f, 'ارفض', true)) act('admin_reject_verification', { p_user: b.dataset.rej, p_reason: f.querySelector('#rejR').value.trim() }, 'انرفض الطلب');
+    });
     m.querySelectorAll('[data-adj]').forEach((b) => b.onclick = async () => {
       const f = document.createElement('div');
       f.innerHTML = `<label>المبلغ (بالسالب للخصم)</label><input type="number" id="adjA" placeholder="500 أو -200">
