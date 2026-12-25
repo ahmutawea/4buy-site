@@ -451,7 +451,7 @@ const VIEWS = {
     try { coupons = await rpc('admin_coupons'); } catch (_) {}
     const { data: setRows } = await sb.from('app_settings').select('key,value');
     const sets = Object.fromEntries((setRows || []).map((r) => [r.key, r.value || '']));
-    const SK = { whatsapp: 'رقم واتساب الدعم (مع رمز البلد)', facebook: 'رابط فيسبوك', instagram: 'رابط إنستغرام', tiktok: 'رابط تيك توك', telegram: 'رابط تيليغرام', support_email: 'إيميل الدعم' };
+    const SK = { whatsapp: 'رقم واتساب الدعم (مع رمز البلد)', facebook: 'رابط فيسبوك', instagram: 'رابط إنستغرام', tiktok: 'رابط تيك توك', telegram: 'رابط تيليغرام', support_email: 'إيميل الدعم', min_build_android: 'أقل نسخة مسموحة · أندرويد (رقم البناء)', update_url_android: 'رابط تحديث أندرويد', min_build_ios: 'أقل نسخة مسموحة · آيفون (رقم البناء)', update_url_ios: 'رابط تحديث آيفون' };
     m.innerHTML = `<h2>الأسعار والكلمات الممنوعة</h2><p class="sub">أي تعديل بيبين بالتطبيق فوراً، بدون تحديث</p>
       <h3>الأسعار</h3><table><thead><tr><th>الخدمة</th><th>بالدولار</th><th>بالليرة الجديدة</th><th></th></tr></thead><tbody>
       ${prices.map((x) => `<tr><td>${esc(KINDS[x.kind] || x.kind)}</td><td><input type="number" step="0.01" min="0" value="${x.usd}" data-usd="${x.kind}" style="max-width:120px"></td>
