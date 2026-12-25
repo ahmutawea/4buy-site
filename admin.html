@@ -138,7 +138,7 @@ function ask(title, body, yes = 'تأكيد', danger = false) {
 const KINDS = {feature_week:'مميز لمدة أسبوع', bump:'رفع لأول القائمة', extra_ad:'نشر إعلان إضافي', plan_shop:'اشتراك محل · شهر', plan_showroom:'اشتراك مكتب أو معرض · شهر'};
 const REASONS = {adult:'محتوى إباحي', abuse:'إساءة', scam:'احتيال', spam:'إزعاج', illegal:'ممنوع قانونياً', wrong_category:'قسم غلط', sold:'مباع', fake:'وهمي', other:'غير ذلك'};
 const STATUS = {active:'نشط', under_review:'قيد المراجعة', pending_payment:'بانتظار الدفع', sold:'مباع', expired:'منتهي', removed:'محذوف', pending:'بانتظار المراجعة', approved:'مقبول', rejected:'مرفوض'};
-const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', ad_feature:'تمييز إعلان', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة', topup_ok:'تأكيد شحن', topup_reject:'إلغاء شحن', coupon_create:'كوبون جديد', wallet_adjust:'تعديل رصيد', banner_save:'حفظ إعلان بالرئيسية', banner_delete:'حذف إعلان من الرئيسية'};
+const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', ad_feature:'تمييز إعلان', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة', topup_ok:'تأكيد شحن', topup_reject:'إلغاء شحن', coupon_create:'كوبون جديد', wallet_adjust:'تعديل رصيد', banner_save:'حفظ إعلان بالرئيسية', banner_delete:'حذف إعلان من الرئيسية', setting_set:'تعديل روابط التواصل'};
 const reasons = (a) => (a || []).map((r) => esc(REASONS[r] || r)).join('، ');
 function statusPill(s) { const c = (s === 'active' || s === 'approved') ? 'green' : (['removed','rejected','under_review'].includes(s) ? 'red' : ''); return `<span class="pill ${c}">${esc(STATUS[s] || s)}</span>`; }
 
@@ -440,6 +440,9 @@ const VIEWS = {
     if (e1 || e2) throw new Error((e1 || e2).message);
     let coupons = [];
     try { coupons = await rpc('admin_coupons'); } catch (_) {}
+    const { data: setRows } = await sb.from('app_settings').select('key,value');
+    const sets = Object.fromEntries((setRows || []).map((r) => [r.key, r.value || '']));
+    const SK = { whatsapp: 'رقم واتساب الدعم (مع رمز البلد)', facebook: 'رابط فيسبوك', instagram: 'رابط إنستغرام', tiktok: 'رابط تيك توك', telegram: 'رابط تيليغرام', support_email: 'إيميل الدعم' };
     m.innerHTML = `<h2>الأسعار والكلمات الممنوعة</h2><p class="sub">أي تعديل بيبين بالتطبيق فوراً، بدون تحديث</p>
       <h3>الأسعار</h3><table><thead><tr><th>الخدمة</th><th>بالدولار</th><th>بالليرة الجديدة</th><th></th></tr></thead><tbody>
       ${prices.map((x) => `<tr><td>${esc(KINDS[x.kind] || x.kind)}</td><td><input type="number" step="0.01" min="0" value="${x.usd}" data-usd="${x.kind}" style="max-width:120px"></td>
@@ -448,6 +451,8 @@ const VIEWS = {
       <h3 style="margin-top:26px">الكلمات الممنوعة (${words.length})</h3><p class="sub">بتنخفى بالمحادثات، والإعلان اللي فيه وحدة منها ما بينتشر</p>
       <div class="bar"><input type="text" id="wordIn" placeholder="زيد كلمة"><button class="btn primary" id="wordAdd">زيد</button></div>
       <div class="words">${words.map((w) => `<span class="word">${esc(w.word)}<button data-wrm="${esc(w.word)}" title="شيل">×</button></span>`).join('')}</div>
+      <h3 style="margin-top:26px">روابط التواصل</h3><p class="sub">بتطلع كأيقونات تحت صفحة «حسابي» بالتطبيق. الخانة الفاضية ما بتطلع أيقونتها</p>
+      <table><tbody>${Object.entries(SK).map(([k, l]) => `<tr><td>${l}</td><td><input type="text" dir="ltr" data-set-key="${k}" value="${esc(sets[k] || '')}" placeholder="${k === 'whatsapp' ? '9639XXXXXXXX' : 'https://…'}"></td><td><button class="btn primary" data-save-key="${k}">حفظ</button></td></tr>`).join('')}</tbody></table>
       <h3 style="margin-top:26px">الكوبونات</h3><p class="sub">كل مستخدم بيستعمل الكوبون مرة وحدة، وقيمته بتنضاف لمحفظته</p>
       <div class="bar"><input type="text" id="cCode" placeholder="الكود: WELCOME" style="max-width:180px;text-transform:uppercase" dir="ltr">
         <input type="number" id="cAmt" placeholder="القيمة ل.س" style="max-width:130px"><input type="number" id="cUses" placeholder="عدد الاستعمالات" style="max-width:150px">
@@ -455,6 +460,9 @@ const VIEWS = {
       ${coupons.length ? `<table><thead><tr><th>الكود</th><th>القيمة</th><th>الاستعمال</th><th>ينتهي</th></tr></thead><tbody>
         ${coupons.map((c) => `<tr><td class="ltr"><b>${esc(c.code)}</b></td><td>${syp(c.amount)}</td><td>${c.used} / ${c.max_uses}</td><td class="m">${c.expires_at ? new Date(c.expires_at).toLocaleDateString('en-GB') : 'دايماً'}</td></tr>`).join('')}
         </tbody></table>` : '<div class="empty">ما في كوبونات</div>'}`;
+    m.querySelectorAll('[data-save-key]').forEach((b) => b.onclick = () => {
+      const k = b.dataset.saveKey; act('admin_set_setting', { p_key: k, p_value: m.querySelector(`[data-set-key="${k}"]`).value.trim() }, 'انحفظ');
+    });
     $('cAdd').onclick = () => {
       const code = $('cCode').value.trim().toUpperCase(), a = parseInt($('cAmt').value, 10), u = parseInt($('cUses').value, 10) || 1, d = parseInt($('cDays').value, 10) || 0;
       if (!/^[A-Z0-9-]{4,24}$/.test(code) || !(a > 0)) return toast('الكود 4 أحرف إنكليزية أو أرقام على الأقل، والقيمة أكبر من صفر');
