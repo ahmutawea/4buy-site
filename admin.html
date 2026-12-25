@@ -138,7 +138,7 @@ function ask(title, body, yes = 'تأكيد', danger = false) {
 const KINDS = {feature_week:'مميز لمدة أسبوع', bump:'رفع لأول القائمة', extra_ad:'نشر إعلان إضافي', plan_shop:'اشتراك محل · شهر', plan_showroom:'اشتراك مكتب أو معرض · شهر'};
 const REASONS = {adult:'محتوى إباحي', abuse:'إساءة', scam:'احتيال', spam:'إزعاج', illegal:'ممنوع قانونياً', wrong_category:'قسم غلط', sold:'مباع', fake:'وهمي', other:'غير ذلك'};
 const STATUS = {active:'نشط', under_review:'قيد المراجعة', pending_payment:'بانتظار الدفع', sold:'مباع', expired:'منتهي', removed:'محذوف', pending:'بانتظار المراجعة', approved:'مقبول', rejected:'مرفوض'};
-const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', ad_feature:'تمييز إعلان', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة', topup_ok:'تأكيد شحن', topup_reject:'إلغاء شحن', coupon_create:'كوبون جديد', wallet_adjust:'تعديل رصيد'};
+const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', ad_feature:'تمييز إعلان', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة', topup_ok:'تأكيد شحن', topup_reject:'إلغاء شحن', coupon_create:'كوبون جديد', wallet_adjust:'تعديل رصيد', banner_save:'حفظ إعلان بالرئيسية', banner_delete:'حذف إعلان من الرئيسية'};
 const reasons = (a) => (a || []).map((r) => esc(REASONS[r] || r)).join('، ');
 function statusPill(s) { const c = (s === 'active' || s === 'approved') ? 'green' : (['removed','rejected','under_review'].includes(s) ? 'red' : ''); return `<span class="pill ${c}">${esc(STATUS[s] || s)}</span>`; }
 
@@ -211,7 +211,7 @@ async function enter() {
 const TABS = [
   ['stats', 'الملخص'], ['topups', 'شحن المحافظ', 'topups_unverified'], ['payments', 'الدفعات', 'payments_pending'], ['adReports', 'بلاغات الإعلانات', 'reports_open'],
   ['userReports', 'بلاغات المستخدمين', 'user_reports_open'], ['ads', 'الإعلانات', 'ads_under_review'],
-  ['users', 'المستخدمين'], ['settings', 'الأسعار والكلمات'], ['log', 'سجل الإدارة'],
+  ['users', 'المستخدمين'], ['banners', 'المساحة الإعلانية'], ['settings', 'الأسعار والكلمات'], ['log', 'سجل الإدارة'],
 ];
 let tab = 'stats', stats = {};
 const state = { topStatus: 'unverified', payStatus: 'pending', adStatus: 'under_review', adQ: '', userFilter: 'all', userQ: '' };
@@ -383,6 +383,55 @@ const VIEWS = {
       if (await ask('تمديد اشتراك المتجر', f, 'مدّد'))
         act('admin_extend_store', { p_user: b.dataset.ext, p_plan: f.querySelector('#exPlan').value, p_days: Number(f.querySelector('#exDays').value) }, 'تمدد الاشتراك');
     });
+  },
+
+  async banners(m) {
+    const { data: list, error } = await sb.from('banners').select('*').order('sort').order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    const LT = { none: 'بدون رابط', category: 'قسم', store: 'متجر', ad: 'إعلان', url: 'رابط موقع', wallet: 'المحفظة', plans: 'اشتراك المتاجر' };
+    const CATS = { cars:'سيارات', real_estate:'عقارات', phones:'إلكترونيات', parts:'قطع غيار', furniture:'أثاث', services:'مهن وأعمال حرة', medical:'خدمات طبية', education:'خدمات تعليمية', misc:'خدمات متفرقة' };
+    m.innerHTML = `<h2>المساحة الإعلانية</h2><p class="sub">صور بأعلى الرئيسية بالتطبيق، بتتقلّب لحالها. المقاس المناسب 1600 × 700 (عرض 16 لارتفاع 7)</p>
+      <div class="bar"><input type="file" id="bFile" accept="image/jpeg,image/png" style="max-width:280px"><button class="btn primary" id="bUp">ارفع صورة جديدة</button>
+        <span class="m">أو</span><input type="text" id="bUrl" placeholder="https://… رابط صورة جاهزة" dir="ltr" style="max-width:300px"><button class="btn" id="bAddUrl">أضف</button></div>
+      ${list.length ? `<div class="list">${list.map((b) => `<div class="item" style="flex-direction:column;align-items:stretch">
+        ${safeUrl(b.image_url) ? `<img src="${esc(safeUrl(b.image_url))}" alt="" style="width:100%;height:auto;aspect-ratio:16/7;border-radius:12px">` : ''}
+        <div class="bar" style="margin:10px 0 0">
+          <input type="text" value="${esc(b.title)}" data-f="title" placeholder="عنوان" style="max-width:200px">
+          <select data-f="link_type" style="padding:10px;border-radius:10px">${Object.entries(LT).map(([k, v]) => `<option value="${k}" ${k === b.link_type ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <input type="text" value="${esc(b.link_value || '')}" data-f="link_value" placeholder="القسم: ${Object.keys(CATS).join(' / ')} · أو رابط أو معرّف" dir="ltr" style="max-width:300px">
+          <input type="number" value="${b.sort}" data-f="sort" style="max-width:80px" title="الترتيب">
+          <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="active" ${b.active ? 'checked' : ''}> ظاهر</label>
+          <button class="btn primary" data-bsave="${b.id}">حفظ</button><button class="btn danger" data-bdel="${b.id}">حذف</button>
+        </div></div>`).join('')}</div>` : '<div class="empty">ما في صور لسا</div>'}`;
+    const save = (id, url, row) => act('admin_save_banner', {
+      p_id: id, p_image_url: url,
+      p_title: row ? row.querySelector('[data-f=title]').value.trim() : '',
+      p_link_type: row ? row.querySelector('[data-f=link_type]').value : 'none',
+      p_link_value: row ? row.querySelector('[data-f=link_value]').value.trim() : null,
+      p_sort: row ? parseInt(row.querySelector('[data-f=sort]').value, 10) || 0 : 0,
+      p_active: row ? row.querySelector('[data-f=active]').checked : true }, 'انحفظ');
+    m.querySelectorAll('[data-bsave]').forEach((b) => b.onclick = () => {
+      const item = list.find((x) => x.id === b.dataset.bsave); save(item.id, item.image_url, b.closest('.item'));
+    });
+    m.querySelectorAll('[data-bdel]').forEach((b) => b.onclick = async () => {
+      if (await ask('حذف الصورة؟', 'رح تختفي من الرئيسية.', 'احذف', true)) act('admin_delete_banner', { p_id: b.dataset.bdel }, 'انحذفت');
+    });
+    $('bAddUrl').onclick = () => { const u = $('bUrl').value.trim(); if (!/^https:\/\//.test(u)) return toast('الرابط لازم يبلّش بـ https://'); save(null, u, null); };
+    $('bUp').onclick = async () => {
+      const f = $('bFile').files[0]; if (!f) return toast('اختار صورة أول');
+      if (f.size > 3 * 1024 * 1024) return toast('الصورة أكبر من 3 ميغا، صغّرها أول');
+      $('bUp').disabled = true;
+      try {
+        const { data, error } = await sb.functions.invoke('r2-upload-url', { body: { folder: 'stores', count: 1 } });
+        if (error || !data || !data.uploads) throw new Error('ما قدرنا نجهّز الرفع');
+        const up = data.uploads[0];
+        const r = await fetch(up.uploadUrl, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: f });
+        if (!r.ok) throw new Error('فشل الرفع');
+        save(null, up.publicUrl, null);
+      } catch (e) {
+        toast('ما زبط الرفع من المتصفح. ارفع الصورة من لوحة الإدارة بالتطبيق، أو حط رابط صورة جاهزة');
+      } finally { $('bUp').disabled = false; }
+    };
   },
 
   async settings(m) {
