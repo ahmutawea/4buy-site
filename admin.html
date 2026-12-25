@@ -138,7 +138,7 @@ function ask(title, body, yes = 'تأكيد', danger = false) {
 const KINDS = {feature_week:'مميز لمدة أسبوع', bump:'رفع لأول القائمة', extra_ad:'نشر إعلان إضافي', plan_shop:'اشتراك محل · شهر', plan_showroom:'اشتراك مكتب أو معرض · شهر'};
 const REASONS = {adult:'محتوى إباحي', abuse:'إساءة', scam:'احتيال', spam:'إزعاج', illegal:'ممنوع قانونياً', wrong_category:'قسم غلط', sold:'مباع', fake:'وهمي', other:'غير ذلك'};
 const STATUS = {active:'نشط', under_review:'قيد المراجعة', pending_payment:'بانتظار الدفع', sold:'مباع', expired:'منتهي', removed:'محذوف', pending:'بانتظار المراجعة', approved:'مقبول', rejected:'مرفوض'};
-const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة'};
+const LOG = {payment_approve:'قبول دفعة', payment_reject:'رفض دفعة', ad_remove:'حذف إعلان', ad_restore:'نشر إعلان', ad_dismiss:'رفض بلاغ', ad_feature:'تمييز إعلان', user_ban:'إيقاف حساب', user_unban:'رجوع حساب', user_reports_dismiss:'رفض بلاغات مستخدم', store_verify:'توثيق متجر', store_unverify:'شيل توثيق', store_extend:'تمديد اشتراك', price_set:'تعديل سعر', word_add:'كلمة ممنوعة جديدة', word_remove:'شيل كلمة ممنوعة'};
 const reasons = (a) => (a || []).map((r) => esc(REASONS[r] || r)).join('، ');
 function statusPill(s) { const c = (s === 'active' || s === 'approved') ? 'green' : (['removed','rejected','under_review'].includes(s) ? 'red' : ''); return `<span class="pill ${c}">${esc(STATUS[s] || s)}</span>`; }
 
@@ -314,10 +314,12 @@ const VIEWS = {
         <div class="body"><div class="t">${esc(x.title)}</div><div class="money" style="font-size:15px">${money(x.price, x.currency)}</div>
         <div class="m">${esc(x.user_name || '')} · ${ago(x.created_at)} · ${x.views} مشاهدة</div>
         <div>${statusPill(x.status)}${x.featured_until && new Date(x.featured_until) > new Date() ? '<span class="pill gold">مميز</span>' : ''}${x.reports ? `<span class="pill red">${x.reports} بلاغ</span>` : ''}${x.user_banned ? '<span class="pill red">صاحبه موقوف</span>' : ''}</div>
-        <div class="acts">${x.status === 'under_review' ? `<button class="btn primary" data-ds="${x.ad_id}">وافق وانشره</button>` : ''}
+        <div class="acts">${x.status === 'under_review' || x.status === 'pending_payment' ? `<button class="btn primary" data-ds="${x.ad_id}">وافق وانشره</button>` : ''}
+          ${x.status === 'active' ? `<button class="btn" data-feat="${x.ad_id}">ميّز أسبوع</button>` : ''}
           ${x.status !== 'removed' ? `<button class="btn danger" data-rm="${x.ad_id}">احذف</button>` : ''}</div></div></div>`).join('')}</div>`
         : '<div class="empty">ما في إعلانات هون</div>'}`;
     wire(m); wireAdActs(m);
+    m.querySelectorAll('[data-feat]').forEach((b) => b.onclick = () => act('admin_feature_ad', { p_ad_id: b.dataset.feat, p_days: 7 }, 'صار الإعلان مميز'));
     $('adQ').onkeydown = (e) => { if (e.key === 'Enter') { state.adQ = e.target.value.trim(); render(); } };
   },
 
