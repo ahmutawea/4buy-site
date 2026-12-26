@@ -96,7 +96,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-start;margin-top:16px}
   <main id="main"></main>
 </div>
 
-<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row"><button class="btn primary" id="dlgOk">تأكيد</button><button class="btn" id="dlgNo">إلغاء</button></div></dialog>
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row"><button class="btn primary" id="dlgOk">تأكيد</button><button class="btn" id="dlgNo">رجوع</button></div></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -305,7 +305,7 @@ const VIEWS = {
     m.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('نسخت رقم العملية'); });
     m.querySelectorAll('[data-tok]').forEach((b) => b.onclick = () => act('admin_review_topup', { p_id: b.dataset.tok, p_ok: true }, 'تأكّد الشحن'));
     m.querySelectorAll('[data-tno]').forEach((b) => b.onclick = async () => {
-      if (await ask('إلغاء الشحن؟', 'رح ينسحب المبلغ من رصيده، وممكن يصير بالسالب.', 'الغِ', true))
+      if (await ask('إلغاء الشحن؟', 'رح ينسحب المبلغ من رصيده، وممكن يصير بالسالب.', 'الغِ الشحنة', true))
         act('admin_review_topup', { p_id: b.dataset.tno, p_ok: false }, 'انلغى الشحن');
     });
   },
