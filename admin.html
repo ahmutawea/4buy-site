@@ -162,14 +162,31 @@ let loginPhone = '';
 // أرقام عربية (٠-٩) ← إنكليزية
 const digits = (v) => v.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '');
 
-$('keyBtn').onclick = () => { const k = $('keyIn').value.trim(); if (k.length < 20) return $('loginErr').textContent = 'المفتاح مو صحيح'; localStorage.setItem('4buy_anon', k); boot(); };
+// المفتاح السري (secret / service_role) ممنوع بالمتصفح
+function isSecretKey(k) {
+  if (k.startsWith('sb_secret_')) return true;
+  try { return JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch (_) { return false; }
+}
+$('keyBtn').onclick = () => {
+  const k = $('keyIn').value.trim();
+  if (isSecretKey(k)) { $('keyIn').value = ''; return $('loginErr').textContent = 'هاد مفتاح سري، لا تحطه هون. انسخ مفتاح anon أو Publishable'; }
+  if (!/^(sb_publishable_|eyJ)\S{20,}$/.test(k)) return $('loginErr').textContent = 'المفتاح مو صحيح. لازم يبدأ بـ eyJ أو sb_publishable_';
+  localStorage.setItem('4buy_anon', k); boot();
+};
+// مفتاح محفوظ غلط: منمسحه ومنرجع لخانة المفتاح
+function badKey(msg) {
+  if (!/invalid api key/i.test(msg || '') || !EMBEDDED_KEY.startsWith('__')) return false;
+  localStorage.removeItem('4buy_anon'); $('keyIn').value = ''; showStep('keyStep');
+  $('loginErr').textContent = 'المفتاح المحفوظ غلط، انسخه من جديد من Supabase';
+  return true;
+}
 $('sendBtn').onclick = async () => {
   let n = digits($('phoneIn').value).replace(/^(00)?963/, '').replace(/^0/, '');
   if (!/^9\d{8}$/.test(n)) return $('loginErr').textContent = 'اكتب الرقم متل 9XXXXXXXX';
   loginPhone = '+963' + n; $('sendBtn').disabled = true;
   const { error } = await sb.auth.signInWithOtp({ phone: loginPhone });
   $('sendBtn').disabled = false;
-  if (error) return $('loginErr').textContent = error.message;
+  if (error) return badKey(error.message) || ($('loginErr').textContent = error.message);
   showStep('codeStep'); $('codeIn').focus();
 };
 $('verifyBtn').onclick = async () => {
