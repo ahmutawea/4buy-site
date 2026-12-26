@@ -72,7 +72,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-start;margin-top:16px}
     </div>
     <div id="phoneStep" style="display:none">
       <label>رقم الجوال</label>
-      <div class="phone"><span>+963</span><input type="tel" id="phoneIn" placeholder="9XXXXXXXX" maxlength="10" inputmode="numeric"></div>
+      <div class="phone"><span>+963</span><input type="tel" id="phoneIn" placeholder="9XXXXXXXX" maxlength="16" inputmode="numeric"></div>
       <button class="btn primary big" id="sendBtn">أرسل الرمز</button>
     </div>
     <div id="codeStep" style="display:none">
@@ -159,10 +159,12 @@ async function act(fn, params, done) {
 function anonKey() { return EMBEDDED_KEY.startsWith('__') ? localStorage.getItem('4buy_anon') : EMBEDDED_KEY; }
 function showStep(s) { for (const k of ['keyStep','phoneStep','codeStep']) $(k).style.display = k === s ? 'block' : 'none'; $('loginErr').textContent = ''; }
 let loginPhone = '';
+// أرقام عربية (٠-٩) ← إنكليزية
+const digits = (v) => v.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '');
 
 $('keyBtn').onclick = () => { const k = $('keyIn').value.trim(); if (k.length < 20) return $('loginErr').textContent = 'المفتاح مو صحيح'; localStorage.setItem('4buy_anon', k); boot(); };
 $('sendBtn').onclick = async () => {
-  let n = $('phoneIn').value.replace(/\D/g, '').replace(/^0/, '');
+  let n = digits($('phoneIn').value).replace(/^(00)?963/, '').replace(/^0/, '');
   if (!/^9\d{8}$/.test(n)) return $('loginErr').textContent = 'اكتب الرقم متل 9XXXXXXXX';
   loginPhone = '+963' + n; $('sendBtn').disabled = true;
   const { error } = await sb.auth.signInWithOtp({ phone: loginPhone });
@@ -171,7 +173,7 @@ $('sendBtn').onclick = async () => {
   showStep('codeStep'); $('codeIn').focus();
 };
 $('verifyBtn').onclick = async () => {
-  const code = $('codeIn').value.trim();
+  const code = digits($('codeIn').value);
   $('verifyBtn').disabled = true;
   const { error } = await sb.auth.verifyOtp({ phone: loginPhone, token: code, type: 'sms' });
   $('verifyBtn').disabled = false;
@@ -179,8 +181,8 @@ $('verifyBtn').onclick = async () => {
   enter();
 };
 $('backBtn').onclick = () => showStep('phoneStep');
-$('phoneIn').onkeydown = (e) => e.key === 'Enter' && $('sendBtn').click();
-$('codeIn').onkeydown = (e) => e.key === 'Enter' && $('verifyBtn').click();
+$('phoneIn').onkeydown = (e) => { if (e.key === 'Enter') $('sendBtn').click(); };
+$('codeIn').onkeydown = (e) => { if (e.key === 'Enter') $('verifyBtn').click(); };
 $('outBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
 async function boot() {
@@ -483,7 +485,7 @@ const VIEWS = {
       act('admin_set_price', { p_kind: k, p_usd: u, p_syp: s }, 'انحفظ السعر');
     });
     const add = () => { const w = $('wordIn').value.trim(); if (w) act('admin_banned_word', { p_word: w, p_add: true }, 'انزادت'); };
-    $('wordAdd').onclick = add; $('wordIn').onkeydown = (e) => e.key === 'Enter' && add();
+    $('wordAdd').onclick = add; $('wordIn').onkeydown = (e) => { if (e.key === 'Enter') add(); };
     m.querySelectorAll('[data-wrm]').forEach((b) => b.onclick = async () => {
       if (await ask('شيل الكلمة؟', '«' + b.dataset.wrm + '» رح ترجع مسموحة.', 'شيل')) act('admin_banned_word', { p_word: b.dataset.wrm, p_add: false }, 'انشالت');
     });
