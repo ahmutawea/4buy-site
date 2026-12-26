@@ -113,6 +113,18 @@ const usd = (v) => '$ ' + num.format(Number(v || 0));
 const syp = (v) => num.format(Number(v || 0)) + ' ل.س';
 const money = (v, c) => (c === 'SYP' ? syp(v) : usd(v));
 const phone = (p) => p ? '<bdi dir="ltr">+' + esc(p) + '</bdi>' : '';
+// الإيصال: رابط عادي (قديم) أو صورة خاصة «r2p:» بدها رابط مؤقت من السيرفر
+const receiptBtn = (u) => safeUrl(u) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(safeUrl(u))}">الإيصال</a>`
+  : String(u || '').startsWith('r2p:') ? `<button class="btn" data-receipt="${esc(u)}">الإيصال</button>` : '';
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-receipt]');
+  if (!b) return;
+  const w = window.open('', '_blank'); // منفتح النافذة قبل الطلب حتى ما يمنعها المتصفح
+  const { data, error } = await sb.functions.invoke('private-image', { body: { ref: b.dataset.receipt } });
+  const url = !error && safeUrl(data && data.url);
+  if (!url) { if (w) w.close(); return toast('ما قدرنا نفتح الإيصال'); }
+  if (w) { w.opener = null; w.location.replace(url); } else location.href = url;
+});
 const safeUrl = (u) => /^https:\/\//i.test(String(u || '')) ? String(u) : null;
 function ago(v) {
   if (!v) return '';
@@ -286,7 +298,7 @@ const VIEWS = {
         <div class="s">رقم العملية: <b class="ltr">${esc(x.tx_ref)}</b> <button class="btn" style="padding:2px 8px;font-size:12px" data-copy="${esc(x.tx_ref)}">نسخ</button></div>
         <div class="s">${esc(x.user_name || 'بدون اسم')} ${phone(x.phone)} · رصيده ${syp(x.balance)}</div>
         <div class="m">${ago(x.created_at)}</div>
-        <div class="acts">${safeUrl(x.receipt_url) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(safeUrl(x.receipt_url))}">الإيصال</a>` : ''}
+        <div class="acts">${receiptBtn(x.receipt_url)}
           ${x.status === 'unverified' ? `<button class="btn primary" data-tok="${x.id}">وصلني ✓</button><button class="btn danger" data-tno="${x.id}">ما وصل · الغِ</button>` : ''}</div>
         </div></div>`).join('')}</div>` : '<div class="empty">ما في شحنات هون</div>'}`;
     wire(m);
@@ -308,7 +320,7 @@ const VIEWS = {
         <div class="s">رقم العملية: <b class="ltr">${esc(x.tx_ref)}</b> <button class="btn" style="padding:2px 8px;font-size:12px" data-copy="${esc(x.tx_ref)}">نسخ</button></div>
         <div class="s">${esc(x.user_name || 'بدون اسم')} ${phone(x.phone)}${x.ad_title ? ' · الإعلان: ' + esc(x.ad_title) : ''}</div>
         <div class="m">${ago(x.created_at)}</div>
-        <div class="acts">${safeUrl(x.receipt_url) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(safeUrl(x.receipt_url))}">الإيصال</a>` : ''}
+        <div class="acts">${receiptBtn(x.receipt_url)}
           ${x.status === 'pending' ? `<button class="btn primary" data-ok="${x.id}" data-ref="${esc(x.tx_ref)}">قبول</button><button class="btn danger" data-no="${x.id}">رفض</button>` : ''}</div>
         </div></div>`).join('')}</div>` : '<div class="empty">ما في دفعات هون</div>'}`;
     wire(m);
