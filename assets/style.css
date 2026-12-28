@@ -165,3 +165,5 @@ details p{margin:6px 0 8px}
 .t1{top:70px}.t2{top:215px}.t3{top:365px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.apk-note{font-size:14px;color:var(--on-navy);margin-top:8px;max-width:560px}
