@@ -137,6 +137,7 @@ h2{font-size:clamp(32px,3.6vw,44px);line-height:1.3}
 .dl+.wrap .foot{border-top:1px solid #26344F}
 .foot nav{display:flex;flex-wrap:wrap;gap:0 26px}
 .foot a{color:#fff;padding:8px 0}
+.foot .soc{display:flex;flex-wrap:wrap;gap:0 26px}
 
 /* الصفحات الداخلية */
 .head{padding-block:40px 56px}
